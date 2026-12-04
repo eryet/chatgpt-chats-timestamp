@@ -855,9 +855,10 @@ function genFolderId() {
   return FOLDER_ID_PREFIX + uuid;
 }
 
+// Root folders are depth 0, their subfolders depth 1.
 function getFolderDepth(folderId) {
   if (!folderId || isVirtualFolder(folderId)) return 0;
-  let depth = 1;
+  let depth = 0;
   let cur = bmFolders[folderId];
   let guard = 0;
   while (cur?.parentId) {
