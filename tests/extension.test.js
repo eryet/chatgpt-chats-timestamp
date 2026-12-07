@@ -347,10 +347,12 @@ test("bookmarked rows get a star badge and the filter never hides ChatGPT's rows
   window.close();
 });
 
-// Live October layout: Recents sits in the "chats" project container, its rows
-// in wrappers; Pinned rows are not wrapped.
-function bookmarksPage() {
-  const recentsRow = (id, title) => `<div data-sidebar-chatgpt-conversation-key="${id}"><div><div>
+// Live December layout: Recents sits in the "chats" project container, its rows
+// in list items inside a role="list"; Pinned rows are not wrapped. The October
+// layout marked the list with data-appearance instead.
+function bookmarksPage(listAttribute = 'role="list"') {
+  const recentsRow = (id, title) => `<div role="listitem" class="item-class" data-sidebar-chatgpt-conversation-key="${id}">
+    <div class="spacing-class"><div class="contents">
     <div class="sidebar-item row-class"><div class="trigger-class">
       <a class="link-class" data-interactive-row-link href="/c/${id}"><span data-thread-title>${title}</span></a>
     </div></div>
@@ -358,7 +360,7 @@ function bookmarksPage() {
   const section = (container, heading, rows) => `<div data-sidebar-project-container-id="${container}">
     <section data-app-action-sidebar-section class="section-class"><div class="nav-section-class">
       <div class="heading-class"><div class="heading-text-class"><button>${heading}</button></div></div>
-      <div data-appearance class="list-class"><div>${rows}</div></div>
+      <div class="wrapper-class"><div ${listAttribute} class="list-class">${rows}</div></div>
     </div></section></div>`;
   const window = setup(`<nav>
     ${section("pinned", "Pinned", '<div class="sidebar-item"><a data-interactive-row-link href="/c/pinned-1">Pinned chat</a></div>')}
@@ -397,6 +399,10 @@ test("bookmark filter shows a Bookmarks section in place of Recents", async () =
   assert.equal(links[0].className, "link-class");
   assert.equal(links[0].hasAttribute("data-interactive-row-link"), false);
   const rows = links.map(a => a.closest(".sidebar-item"));
+  // Each row keeps the list item wrappers that space ChatGPT's rows.
+  const item = rows[0].closest(".item-class");
+  assert.equal(item.parentElement.className, "list-class");
+  assert.equal(item.firstElementChild.className, "spacing-class");
   assert.equal(rows[0].getAttribute("data-app-action-sidebar-thread-selected"), "true");
   assert.equal(rows[2].hasAttribute("data-app-action-sidebar-thread-selected"), false);
   // Only chats ChatGPT has loaded have dates to show.
@@ -432,6 +438,18 @@ test("bookmark filter shows a Bookmarks section in place of Recents", async () =
   assert.equal(section.isConnected, false);
   assert.equal(recents.style.display, "");
   assert.ok(recents.querySelector(".timestamp-stack-container"));
+  window.close();
+});
+
+test("bookmark filter still reads the October data-appearance list", () => {
+  const window = bookmarksPage("data-appearance");
+  window.addSidebarTimestampsFiber();
+  const recents = window.document.querySelector(window.eval("CHAT_RECENTS_SELECTOR"));
+  const section = recents.previousElementSibling;
+  assert.equal(recents.style.display, "none");
+  assert.deepEqual([...section.querySelectorAll("a")].map(a => a.getAttribute("href")),
+    ["/c/chat-1", "/gg/room-1", "/c/old-chat"]);
+  assert.equal(section.querySelector(".list-class").firstElementChild.className, "item-class");
   window.close();
 });
 

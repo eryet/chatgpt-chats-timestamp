@@ -1015,27 +1015,28 @@ function updateBookmarksSection(show, recents, knownChats) {
     });
 }
 
-// Recents' heading and list, and the element path from a chat row down to
-// its link. Recents keeps its heading while collapsed, but not its rows.
+// Recents' heading, a chat row's list, and the element path from the list's
+// item down to the row's link. Recents keeps its heading while collapsed, but
+// not its rows, so the row may come from another section.
 function readBookmarksTemplate(recents) {
   const heading = recents?.firstElementChild?.firstElementChild;
-  const list = recents?.querySelector("[data-appearance]");
   const link =
     recents?.querySelector("a[data-interactive-row-link]") ||
     getSidebarLinks().find((el) => el.hasAttribute("data-interactive-row-link"));
   const row = link?.closest(".sidebar-item");
-  if (!heading?.firstElementChild || !list || !row) return null;
-  const rowPath = [];
-  for (let node = link; node !== row.parentElement; node = node.parentElement) {
-    rowPath.unshift({ tag: node.tagName, className: node.className });
-  }
+  const list = row?.parentElement?.closest(SIDEBAR_LIST_SELECTOR);
+  if (!heading?.firstElementChild || !list) return null;
+  // Rows sit in list item wrappers that space them, so copy those too.
+  const nodes = [];
+  for (let node = link; node !== list; node = node.parentElement) nodes.unshift(node);
   return {
     section: recents.className,
     navSection: recents.firstElementChild.className,
     heading: heading.className,
     headingText: heading.firstElementChild.className,
     list: list.className,
-    rowPath,
+    rowPath: nodes.map((node) => ({ tag: node.tagName, className: node.className })),
+    rowIndex: nodes.indexOf(row),
   };
 }
 
@@ -1054,13 +1055,13 @@ function buildBookmarksSection(items) {
   for (const item of items) {
     const path = template.rowPath.map(({ tag, className }) => shell(tag, className));
     path.reduce((parent, child) => parent.appendChild(child));
-    const row = path[0];
+    const row = path[template.rowIndex];
     const link = path[path.length - 1];
     link.setAttribute("href", item.href);
     link.append(Object.assign(shell("span", "truncate"), { textContent: item.title }));
     // ChatGPT's row classes highlight a selected thread.
     if (item.active) row.setAttribute("data-app-action-sidebar-thread-selected", "true");
-    list.append(row);
+    list.append(path[0]);
     bookmarkRows.set(item.id, row);
   }
   if (!items.length) list.append(headingRow(userI18n.sidebarBookmarksEmpty));

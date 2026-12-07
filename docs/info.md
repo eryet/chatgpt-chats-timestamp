@@ -62,6 +62,13 @@ ChatGPT stops loading older chats. Pinned and project rows are never hidden.
   saved with the bookmark and no dates; the extension doesn't fetch them.
 - The open chat's row sets `data-app-action-sidebar-thread-selected="true"`,
   which ChatGPT's row classes highlight.
+- Since December 2026 (inspected 2026-12-07) a section's rows sit in a
+  `div[role="list"]`, which replaced the `[data-appearance]` list. Each row
+  (`.sidebar-item`) is wrapped as `[role="listitem"] > div.mb-px >
+  div.contents`, and the wrappers space the rows. The template copies the path
+  from the list item down to the link, so bookmark rows keep that spacing.
+  Before this fix, the missing `[data-appearance]` list made the template
+  `null`, and the filter silently left Recents showing.
 - A plain click calls `window.__reactRouterDataRouter.navigate()`, so the chat
   opens without a page reload. Modified clicks (new tab, new window) are left to
   the browser. A `/c/<id>` link to a project chat redirects to the project URL.

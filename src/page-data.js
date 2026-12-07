@@ -14,6 +14,9 @@ const SPACES_ROW_SELECTOR =
 // has a Recents section too, without this wrapper.
 const CHAT_RECENTS_SELECTOR =
   '[data-sidebar-project-container-id="chats"] > section[data-app-action-sidebar-section]';
+// The list holding a sidebar section's rows: role="list" since December 2026,
+// marked with data-appearance before.
+const SIDEBAR_LIST_SELECTOR = '[role="list"], [data-appearance]';
 // Chats opened earlier in the session stay mounted, hidden, in inactive pages.
 const INACTIVE_PAGE_SELECTOR = '[data-app-shell-active-page="false"]';
 
