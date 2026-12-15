@@ -23,13 +23,7 @@ Every chat in the sidebar shows when it was created. Hover a chat to see when it
 - **Swap**: the timestamp slides to the other time
 - **Classic**: the other time appears below
 - **Disabled**: no hover change
-- **Compact inline**: a faint date at the right of the native-height row; hover or focus shows configurable details. ChatGPT's chat actions (menu, pin) stay where they normally are; the hover details appear just before them.
-
-Compact mode is opt-in; existing saved hover modes stay unchanged. **Display** selects the default time source, while **Hover time source** independently selects created or updated time. Both states have their own format: short date, full date, time, date + time, or the existing global format. For example, show the last-updated `11/01` normally and the creation date `2026/09/18` on hover. Built-in compact formats use local time, a 24-hour clock, and no seconds; “Use existing date format” preserves that format's behavior (including UTC for ISO).
-
-When the two sources differ, hover details use the theme-specific hover timestamp color from Appearance. The same source keeps the normal text color. Updated means the conversation's last modification; it is not guaranteed to be the last assistant reply. Missing dates stay blank.
-
-![Compact sidebar illustration with synthetic names and dates](docs/compact-sidebar.svg)
+- **Compact inline**: a small, faint date at the end of the row, so rows keep ChatGPT's normal height. Hovering shows a second date. You choose which time each date shows, and its format: short date, full date, time, or date and time.
 
 Spaces, pages, and sites in the Spaces sidebar get timestamps too. They can't be bookmarked, and **Sidebar Filter** leaves the Spaces sidebar as it is. Compact mode leaves these rows and project folders native.
 
