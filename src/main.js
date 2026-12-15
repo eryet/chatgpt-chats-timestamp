@@ -227,6 +227,14 @@ function resolveGroupSenderName(calpicoMessage, memberSnapshots) {
   return null;
 }
 
+// Elements in a sidebar row whose text is not the title: the injected
+// timestamp, and screen-reader-only text. Pinned chat rows start with a
+// visually hidden "Pinned chat" description, before the icon and the title.
+function isNonTitleElement(node) {
+  return node.classList.contains("timestamp-stack-container") ||
+    node.classList.contains("sr-only");
+}
+
 // First non-empty text inside a sidebar link, skipping the injected
 // timestamp container. Suffix badges ("Work") are separate spans after the
 // title, so the first text node is the title.
@@ -237,7 +245,7 @@ function findFirstTitleText(el) {
       if (text) return text;
     }
     if (node.nodeType === Node.ELEMENT_NODE) {
-      if (node.classList?.contains("timestamp-stack-container")) continue;
+      if (isNonTitleElement(node)) continue;
       const text = findFirstTitleText(node);
       if (text) return text;
     }
@@ -291,7 +299,7 @@ function findFirstTitleTextRect(el) {
       return range.getClientRects()[0] || range.getBoundingClientRect();
     }
     if (node.nodeType === Node.ELEMENT_NODE) {
-      if (node.classList?.contains("timestamp-stack-container")) continue;
+      if (isNonTitleElement(node)) continue;
       const rect = findFirstTitleTextRect(node);
       if (rect) return rect;
     }

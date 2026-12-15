@@ -649,6 +649,36 @@ test("taller pinned and project rows keep the timestamp right under the title", 
   window.close();
 });
 
+// December 2026 pinned row (inspected 2026-12-15): a visually hidden
+// description comes first, then the chat icon, then the link with the title.
+test("pinned rows place the timestamp under the title, not the hidden description", () => {
+  const window = setup(`<div class="sidebar-item" role="button" data-sidebar-archive-chatgpt-id="pinned-1">
+    <span id="r1-description" class="sr-only">Pinned chat</span>
+    <div><div><span class="icon-leading-slot" role="presentation"><svg></svg></span></div>
+    <div><div data-thread-title-trigger><a data-interactive-row-link href="/c/pinned-1" aria-describedby="r1-description">
+      <span data-thread-title>Pinned title</span></a></div></div></div>
+  </div>`);
+  const link = window.document.querySelector("a");
+  attach(link, { conversation: { id: "pinned-1", title: "Pinned title", create_time: 1790683200 } });
+  const row = window.document.querySelector(".sidebar-item");
+  row.getBoundingClientRect = () => ({ left: 0, width: 252, top: 0, height: 42 });
+  // The hidden description's text still reports a box at the row's left edge,
+  // above the real title.
+  const rects = {
+    "Pinned chat": { left: -1, width: 73, top: 6, bottom: 24, height: 18 },
+    "Pinned title": { left: 36, width: 80, top: 14, bottom: 34, height: 20 },
+  };
+  window.document.createRange = () => {
+    let text;
+    return { selectNode(node) { text = node.textContent.trim(); }, getClientRects: () => [rects[text]] };
+  };
+  window.addSidebarTimestampsFiber();
+  const container = row.querySelector(".timestamp-stack-container");
+  assert.equal(container.style.left, "36px");
+  assert.equal(container.style.top, "34px");
+  window.close();
+});
+
 test("refresh loop skips hidden tabs and catches up when shown", () => {
   const window = modernPage();
   let hidden = true;

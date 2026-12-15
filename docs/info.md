@@ -1,6 +1,22 @@
 
 # Info 
 
+## December 2026 pinned chat rows
+
+Inspected on 2026-12-15 ([#24](https://github.com/eryet/chatgpt-chats-timestamp/issues/24)).
+
+A pinned chat row (`.sidebar-item`) now starts with a visually hidden
+description, `span.sr-only` with the text "Pinned chat", which the link names
+in `aria-describedby`. A chat icon (`.icon-leading-slot`) and the link with the
+title follow it. The `sr-only` span is clipped to 1px, but its text still
+reports an 18px box at the row's left edge, above the title.
+
+The timestamp is placed from the row's first text, so that text was taken as
+the title. The stamp sat at 10px instead of 36px, over the icon, and 25px from
+the row top instead of 34px, over the title. The title lookups now skip
+`sr-only` elements as well as the injected timestamp. Unpinned rows have no
+such description.
+
 ## October 2026 cached chat pages
 
 Inspected on 2026-10-29 by switching between chats in the sidebar.
